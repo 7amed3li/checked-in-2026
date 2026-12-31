@@ -51,3 +51,26 @@ test("canonical archive hash is stable", () => {
   assert.equal(a, b);
   assert.match(a, /^[0-9a-f]{64}$/);
 });
+
+import { LANGS, UI, ENTRIES } from "../src/i18n-data.js";
+
+test("page content exists in English, Turkish and Arabic", () => {
+  assert.deepEqual(LANGS.map((l) => l.code), ["en", "tr", "ar"]);
+  assert.equal(LANGS.find((l) => l.code === "ar").dir, "rtl");
+  assert.equal(ENTRIES.length, 9);
+  for (const lang of ["en", "tr", "ar"]) {
+    assert.ok(UI[lang].h1 && UI[lang].stamp, lang);
+    for (const entry of ENTRIES) {
+      assert.ok(entry[lang].title && entry[lang].body && entry[lang].proof, `${entry.id} ${lang}`);
+    }
+  }
+});
+
+test("translated copy keeps exact figures and no em-dashes", () => {
+  const all = JSON.stringify({ UI, ENTRIES });
+  assert.ok(all.includes("1,713"));
+  assert.ok(all.includes("33 contracted healthcare facilities in Türkiye"));
+  assert.ok(all.includes("94.91") && all.includes("1.53"));
+  assert.ok(!all.includes("—"));
+  assert.ok(!/2,?000\+?\s*(active\s*)?users/i.test(all));
+});

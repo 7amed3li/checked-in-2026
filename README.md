@@ -19,8 +19,8 @@ purpose.
 
 - Filter by category, search the full text, or scrub a month slider to replay
   the year as it stood at that point.
-- Greeting in English, Turkish, and Arabic, the three languages the year was
-  actually lived in.
+- The whole page in English, Turkish, and Arabic from one language button,
+  the three languages the year was actually lived in. Arabic is RTL.
 - Live GitHub and DEV panels read from the public APIs in the browser, with
   an honest empty state instead of invented numbers when an API is down.
 - A time capsule seal: the archive is one JSON document, its SHA-256
