@@ -313,7 +313,11 @@ export default function App() {
             SOL has no value; the point is a public timestamp nobody can quietly edit, including me.
           </p>
         ) : (
-          <p className="capsule-note">Sealed locally. The on-chain anchor is added at publish time.</p>
+          <p className="capsule-note">
+            Sealed locally for now. The repo includes an anchor script that stamps this fingerprint
+            on Solana devnet, but the public devnet faucet was closed on publish day, so the
+            on-chain step is ready and waiting rather than claimed.
+          </p>
         )}
         {verify.detail && (
           <p className={`verify verify-${verify.state}`} role="status">

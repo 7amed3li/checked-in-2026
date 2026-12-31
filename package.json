@@ -3,7 +3,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
-  "description": "Hamed Mohamed's interactive 2026 archive, sealed with a SHA-256 fingerprint anchored on Solana devnet.",
+  "description": "Hamed Mohamed's interactive 2026 archive, sealed with a SHA-256 fingerprint, with a Solana devnet anchor script.",
   "devDependencies": {
     "@solana/web3.js": "^1.98.0",
     "@vitejs/plugin-react": "^4.4.1",
