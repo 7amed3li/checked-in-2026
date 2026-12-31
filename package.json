@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "description": "Hamed Mohamed's interactive 2026 archive, sealed with a SHA-256 fingerprint anchored on Solana devnet.",
+  "devDependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  },
+  "name": "checked-in-2026",
+  "private": true,
+  "scripts": {
+    "anchor": "node scripts/anchor.mjs",
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "node --test tests/archive.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
