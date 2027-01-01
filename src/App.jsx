@@ -125,10 +125,10 @@ export default function App() {
       const btn = e.target.closest("[data-cat]");
       if(!btn) return;
       state.category = btn.dataset.cat;
-      renderCats(); renderEntries(); observeReveals();
+      renderCats(); renderEntries(); observeReveals(); observeStamps(); renderHud();
     });
-    $("search").addEventListener("input",(e)=>{ state.query = e.target.value; renderEntries(); observeReveals(); });
-    $("monthRange").addEventListener("input",(e)=>{ state.throughMonth = Number(e.target.value); renderEntries(); observeReveals(); });
+    $("search").addEventListener("input",(e)=>{ state.query = e.target.value; renderEntries(); observeReveals(); observeStamps(); renderHud(); });
+    $("monthRange").addEventListener("input",(e)=>{ state.throughMonth = Number(e.target.value); renderEntries(); observeReveals(); observeStamps(); renderHud(); });
 
     function visibleEntries(){
       const q = state.query.trim().toLowerCase();
@@ -154,7 +154,7 @@ export default function App() {
       $("timeline").innerHTML = visible.map((entry)=>{
         const idx = ENTRIES.indexOf(entry)+1;
         const c = entry[state.lang];
-        return '<article class="entry">' +
+        return '<article class="entry" data-entry-id="'+entry.id+'">' +
           '<div class="entry-rail"><div class="entry-dot" aria-hidden="true"><span>' + String(idx).padStart(2,"0") + '</span></div>' +
             '<div class="entry-meta-line"><div>' +
               '<div class="entry-no">'+esc(t().entryWord)+' <span class="ltr">'+String(idx).padStart(2,"0")+" / 09</span></div>" +
@@ -165,7 +165,9 @@ export default function App() {
             '<p class="body serif">'+esc(c.body)+"</p>" +
             '<p class="proof"><span class="proof-tag">'+esc(t().proofWord)+"</span><span>"+esc(c.proof)+"</span></p>" +
             (entry.link ? '<p class="entry-link"><a href="'+esc(entry.link)+'">'+esc(entry.linkLabel[state.lang])+" &#8599;</a></p>" : "") +
-          "</div></article>";
+          "</div>" +
+          '<div class="entry-stamp" aria-hidden="true"><span>'+STAMP_CODES[entry.id]+'</span><small>'+esc(t().collected)+'</small></div>' +
+          "</article>";
       }).join("");
     }
 
@@ -233,6 +235,225 @@ export default function App() {
       a.href = url; a.download = "hamed-2026-archive.json"; a.click();
       URL.revokeObjectURL(url);
     });
+
+
+    /* ===== v7 central concept: collect the nine passport stamps,
+       then generate your own boarding pass to 2027 ===== */
+    const STAMP_CODES = {"qr-attendance":"QR · 1,713","graduation":"BSc · 85.42",
+      "nodesecure":"OSS · 16 PR","autonodus":"npm · 2.0.1","client-sites":"11 LANG",
+      "handover-guard":"AUDIT","pricetruth":"TRACE","writing":"DEV","istanbul":"IST"};
+    const stamps = new Set();
+    try{ JSON.parse(localStorage.getItem("checked-in-stamps")||"[]")
+      .forEach((id)=>{ if(STAMP_CODES[id]) stamps.add(id); }); }catch(e){}
+    let soundOn = false, audioCtx = null, celebrated = stamps.size===ENTRIES.length;
+    function stampSound(){
+      if(!soundOn) return;
+      try{
+        audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, t0);
+        osc.frequency.exponentialRampToValueAtTime(48, t0+0.16);
+        gain.gain.setValueAtTime(0.5, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0+0.2);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0+0.22);
+      }catch(e){}
+    }
+    function confetti(){
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#b3352b","#0d5c55","#c98a12","#1e3a5f","#f0b429"];
+      for(let i=0;i<70;i++){
+        const bit = document.createElement("i");
+        bit.className = "confetti-bit";
+        bit.style.background = colors[i%colors.length];
+        bit.style.left = (Math.random()*100)+"vw";
+        bit.style.animationDelay = (Math.random()*0.5)+"s";
+        bit.style.transform = "rotate("+(Math.random()*360)+"deg)";
+        document.body.appendChild(bit);
+        setTimeout(()=>bit.remove(), 3400);
+      }
+    }
+    function renderHud(){
+      $("hudLabel").textContent = t().passport;
+      $("hudCount").textContent = t().stampsOf(stamps.size, ENTRIES.length);
+      $("hudGate").textContent = stamps.size===ENTRIES.length ? t().gateOpen : t().gateClosed;
+      $("passportHud").classList.toggle("complete", stamps.size===ENTRIES.length);
+      $("hudBarFill").style.width = (stamps.size/ENTRIES.length*100)+"%";
+      $("hudSlots").innerHTML = ENTRIES.map((entry,i)=>
+        '<button type="button" class="hud-slot'+(stamps.has(entry.id)?" got":"")+'" data-stamp="'+entry.id+'" '+
+        'aria-label="'+esc(entry[state.lang].title)+'">'+String(i+1).padStart(2,"0")+"</button>").join("");
+      $("soundToggle").textContent = soundOn ? t().soundOn : t().soundOff;
+      $("soundToggle").setAttribute("aria-pressed", String(soundOn));
+      document.querySelectorAll(".entry").forEach((el)=>{
+        el.classList.toggle("stamped", stamps.has(el.dataset.entryId));
+      });
+    }
+    $("hudSlots").addEventListener("click",(e)=>{
+      const btn = e.target.closest("[data-stamp]"); if(!btn) return;
+      state.category = "all"; state.query = ""; state.throughMonth = 12;
+      $("search").value = ""; $("monthRange").value = 12;
+      renderCats(); renderEntries(); observeReveals(); observeStamps(); renderHud();
+      const el = document.querySelector('[data-entry-id="'+btn.dataset.stamp+'"]');
+      if(el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center" });
+    });
+    $("soundToggle").addEventListener("click",()=>{
+      soundOn = !soundOn; renderHud(); if(soundOn) stampSound();
+    });
+    let stampIO = null;
+    function observeStamps(){
+      const els = document.querySelectorAll(".entry:not(.stamped)");
+      if(!("IntersectionObserver" in window)){ els.forEach((el)=>collect(el.dataset.entryId)); return; }
+      if(!stampIO){
+        stampIO = new IntersectionObserver((hits)=>{
+          hits.forEach((h)=>{ if(h.isIntersecting){ collect(h.target.dataset.entryId); stampIO.unobserve(h.target); } });
+        },{threshold:.32});
+      }
+      els.forEach((el)=>stampIO.observe(el));
+    }
+    function collect(id){
+      if(!id || stamps.has(id)) { renderHud(); return; }
+      stamps.add(id);
+      try{ localStorage.setItem("checked-in-stamps", JSON.stringify([...stamps])); }catch(e){}
+      stampSound(); renderHud();
+      const el = document.querySelector('[data-entry-id="'+id+'"]');
+      if(el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        gsap.fromTo(el.querySelector(".entry-stamp"),
+          { scale:2.3, rotate:-24, opacity:0 },
+          { scale:1, rotate:-9, opacity:1, duration:0.4, ease:"power4.in" });
+        gsap.fromTo("#passportHud", { y:8 }, { y:0, duration:0.45, ease:"elastic.out(1,0.45)" });
+      }
+      if(stamps.size===ENTRIES.length && !celebrated){
+        celebrated = true; confetti();
+        setTimeout(()=>{ const g = $("yourPass");
+          if(g) g.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }, 900);
+      }
+      drawPass();
+    }
+
+    /* boarding pass generator: canvas PNG, share sheet, deep link */
+    const passState = { name:"", goal:0, generated:false };
+    function seatFor(name){
+      let h = 0; const str = (name||"guest").toLowerCase();
+      for(let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
+      return { seat: (1 + h%28) + "ABCDEF"[h%6], gate: "G" + (1 + (h>>4)%9),
+               flight: "HM" + (2027) + "-" + String(100 + h%900) };
+    }
+    function drawPass(){
+      const cv = $("passCanvas"); if(!cv) return;
+      const ctx = cv.getContext("2d");
+      const W = 1200, H = 630, rtl = state.lang==="ar";
+      ctx.fillStyle = "#f6f1e7"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = "#171410"; ctx.fillRect(0,0,W,86);
+      ctx.fillStyle = "#f6f1e7"; ctx.font = "700 34px Helvetica, Arial, sans-serif";
+      ctx.textAlign = rtl ? "right" : "left";
+      ctx.fillText(t().yourPass.toUpperCase(), rtl ? W-48 : 48, 56);
+      ctx.textAlign = rtl ? "left" : "right"; ctx.fillStyle = "#f0b429";
+      ctx.fillText("2027", rtl ? 48 : W-48, 56);
+      ctx.strokeStyle = "#171410"; ctx.lineWidth = 4; ctx.strokeRect(24,110,W-48,H-150);
+      ctx.fillStyle = "#0d5c55"; ctx.fillRect(24,110,W-48,74);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 52px Helvetica, Arial, sans-serif";
+      ctx.textAlign = "left"; ctx.fillText("2026", 56, 164);
+      ctx.textAlign = "right"; ctx.fillText("2027", W-56, 164);
+      ctx.textAlign = "center"; ctx.font = "40px Helvetica, Arial, sans-serif";
+      ctx.fillText("✈", W/2, 162);
+      const name = (passState.name || "...").slice(0,40);
+      const info = seatFor(passState.name);
+      const rows = [
+        [t().passengerWord, name],
+        [t().goalWord, t().goals[passState.goal] || t().goals[0]],
+        [t().stampsWord, stamps.size + " / " + ENTRIES.length],
+        [t().seatWord + " · " + t().gateWord, info.seat + " · " + info.gate + " · " + info.flight]
+      ];
+      ctx.textAlign = rtl ? "right" : "left";
+      rows.forEach((row,i)=>{
+        const y = 246 + i*66, x = rtl ? W-64 : 64;
+        ctx.fillStyle = "#6f675a"; ctx.font = "700 21px Helvetica, Arial, sans-serif";
+        ctx.fillText(String(row[0]).toUpperCase(), x, y);
+        ctx.fillStyle = "#171410"; ctx.font = "900 " + (i===0 ? 46 : 33) + "px Helvetica, Arial, sans-serif";
+        ctx.fillText(String(row[1]), x, y+40);
+      });
+      /* stamp ring, filled as stamps are collected */
+      ENTRIES.forEach((entry,i)=>{
+        const x = 92 + i*94, y = H-62;
+        ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI*2);
+        if(stamps.has(entry.id)){ ctx.fillStyle = "#b3352b"; ctx.fill(); }
+        ctx.strokeStyle = "#b3352b"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = stamps.has(entry.id) ? "#ffffff" : "#b3352b";
+        ctx.font = "700 22px Helvetica, Arial, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(i+1).padStart(2,"0"), x, y+8);
+      });
+      ctx.fillStyle = "#171410"; ctx.font = "700 24px Helvetica, Arial, sans-serif";
+      ctx.textAlign = rtl ? "left" : "right";
+      ctx.fillText("1,713 · 16 PR · 8 projects", rtl ? 48 : W-48, H-52);
+    }
+    function renderPassForm(){
+      $("visitorName").placeholder = t().passNamePh;
+      const sel = $("visitorGoal");
+      sel.innerHTML = t().goals.map((g,i)=>'<option value="'+i+'">'+esc(g)+"</option>").join("");
+      sel.value = String(passState.goal);
+      $("visitorName").value = passState.name;
+      if(passState.generated){ $("passReady").hidden = false; $("passReady").textContent = t().passReady; $("passActions").hidden = false; }
+      drawPass();
+    }
+    $("visitorName").addEventListener("input",(e)=>{ passState.name = e.target.value; drawPass(); });
+    $("visitorGoal").addEventListener("change",(e)=>{ passState.goal = Number(e.target.value); drawPass(); });
+    $("generatePass").addEventListener("click",()=>{
+      if(!passState.name.trim()){ $("visitorName").focus(); return; }
+      passState.generated = true;
+      $("passReady").hidden = false; $("passReady").textContent = t().passReady;
+      $("passActions").hidden = false;
+      drawPass(); stampSound();
+      if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        gsap.fromTo("#passCanvas", { rotate:-2.5, scale:.96, opacity:.4 },
+          { rotate:0, scale:1, opacity:1, duration:0.7, ease:"back.out(1.6)" });
+      const url = new URL(location.href);
+      url.searchParams.set("pass", passState.name.trim());
+      url.searchParams.set("goal", String(passState.goal));
+      history.replaceState(null, "", url);
+    });
+    $("downloadPass").addEventListener("click",()=>{
+      $("passCanvas").toBlob((blob)=>{
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "boarding-pass-2027.png"; a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+      }, "image/png");
+    });
+    $("sharePass").addEventListener("click", async ()=>{
+      const url = new URL(location.href);
+      url.searchParams.set("pass", passState.name.trim());
+      url.searchParams.set("goal", String(passState.goal));
+      try{
+        const blob = await new Promise((res)=>$("passCanvas").toBlob(res, "image/png"));
+        const file = new File([blob], "boarding-pass-2027.png", { type:"image/png" });
+        if(navigator.canShare && navigator.canShare({ files:[file] })){
+          await navigator.share({ files:[file], title:t().yourPass, url:url.toString() });
+        } else if(navigator.share){
+          await navigator.share({ title:t().yourPass, url:url.toString() });
+        } else {
+          await navigator.clipboard.writeText(url.toString());
+        }
+      }catch(e){}
+    });
+    $("copyPassLink").addEventListener("click", async ()=>{
+      const url = new URL(location.href);
+      url.searchParams.set("pass", passState.name.trim());
+      url.searchParams.set("goal", String(passState.goal));
+      try{ await navigator.clipboard.writeText(url.toString());
+        $("copyPassLink").textContent = t().linkCopied;
+        setTimeout(()=>{ $("copyPassLink").textContent = t().copyLink; }, 2000);
+      }catch(e){}
+    });
+    (function passFromUrl(){
+      const q = new URLSearchParams(location.search);
+      if(q.get("pass")) passState.name = q.get("pass").slice(0,40);
+      const g = Number(q.get("goal"));
+      if(Number.isInteger(g) && g>=0 && g<5) passState.goal = g;
+      if(passState.name){ passState.generated = true; }
+    })();
 
     let revealIO = null;
     function observeReveals(){
@@ -359,7 +580,7 @@ export default function App() {
     }
     function renderAll(transition){
       renderLangMenu(); renderStatic(); renderStats(); renderProjects(); renderCerts();
-      renderCats(); renderEntries(); renderLive(); observeReveals(); initMotion();
+      renderCats(); renderEntries(); renderLive(); observeReveals(); observeStamps(); renderHud(); renderPassForm(); initMotion();
       if(transition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
         gsap.from(".checked .word-in", { yPercent:115, stagger:0.07, duration:0.55, ease:"power3.out" });
         gsap.fromTo(".hero-grid, .stats-grid, #projects .wrap, #entries .wrap",
@@ -419,6 +640,10 @@ export default function App() {
         <span className="leg leg-plane" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.6v1.5l3.5-1 3.5 1v-1.5L13 17.9v-5l8.5 2.6Z" transform="rotate(90 12 12)"/></svg></span>
         <span className="stop"><i className="stop-dot end"></i><span className="city" data-t="cityIstanbul"></span></span>
         <span className="note serif" data-t="routeNote"></span>
+      </div>
+      <div className="journey-cta">
+        <a className="btn journey-btn" href="#entries" data-t="journeyCta"></a>
+        <p className="journey-note serif" data-t="journeyNote"></p>
       </div>
     </div>
 
@@ -521,10 +746,39 @@ export default function App() {
   </div>
 </section>
 
-<section className="capsule" id="capsuleSection">
+<section className="block" id="yourPass">
   <div className="wrap">
     <div className="sec-head">
       <span className="sec-no">05</span>
+      <h2 data-t="secPassTitle"></h2>
+      <p className="serif" data-t="secPassSub"></p>
+    </div>
+    <div className="pass-gen">
+      <div className="pass-form">
+        <label className="pass-field"><span data-t="passName"></span>
+          <input type="text" id="visitorName" maxLength="40" autoComplete="name" /></label>
+        <label className="pass-field"><span data-t="passGoal"></span>
+          <select id="visitorGoal"></select></label>
+        <button type="button" className="btn" id="generatePass" data-t="generate"></button>
+        <p className="pass-hint serif" data-t="passHint"></p>
+        <p className="pass-ready" id="passReady" role="status" hidden></p>
+        <div className="pass-actions" id="passActions" hidden>
+          <button type="button" className="btn" id="downloadPass" data-t="downloadPass"></button>
+          <button type="button" className="btn ghost-dark" id="sharePass" data-t="sharePass"></button>
+          <button type="button" className="btn ghost-dark" id="copyPassLink" data-t="copyLink"></button>
+        </div>
+      </div>
+      <div className="pass-preview-wrap">
+        <canvas id="passCanvas" width="1200" height="630" aria-label="Boarding pass preview"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section className="capsule" id="capsuleSection">
+  <div className="wrap">
+    <div className="sec-head">
+      <span className="sec-no">06</span>
       <h2 data-t="sec3Title"></h2>
       <p className="serif" data-t="sec3Sub"></p>
     </div>
@@ -547,6 +801,17 @@ export default function App() {
     </div>
   </div>
 </section>
+
+<div className="passport-hud" id="passportHud" role="region" aria-label="Passport">
+  <div className="hud-main">
+    <span className="hud-label" id="hudLabel"></span>
+    <span className="hud-count" id="hudCount"></span>
+    <div className="hud-slots" id="hudSlots"></div>
+    <span className="hud-gate" id="hudGate"></span>
+  </div>
+  <div className="hud-bar" aria-hidden="true"><i id="hudBarFill"></i></div>
+  <button type="button" className="hud-sound" id="soundToggle" aria-pressed="false"></button>
+</div>
 
 <footer>
   <div className="wrap foot-in">

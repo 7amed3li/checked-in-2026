@@ -56,6 +56,17 @@ en:{
   copyHash:"Copy fingerprint", copied:"Copied", download:"Download archive JSON",
   capsuleNote:"Sealed locally for now. The repo includes an anchor script that stamps this fingerprint on Solana devnet, but the public devnet faucet was closed on publish day, so the on-chain step is ready and waiting rather than claimed.",
   footer:"Built for the DEV New Year Challenge, Build Your 2026 Archive prompt. Every number on this page is exact and documented. The unfinished parts are in the archive too, on purpose.",
+  journeyCta:"Collect the 9 stamps", journeyNote:"Nine stations. Every entry stamps your passport. At 9 of 9, the 2027 gate opens and you generate your own boarding pass.",
+  passport:"Your passport", stampsOf:(a,b)=>a+" of "+b+" stamps", gateOpen:"Gate 2027 is open", gateClosed:"Collect all 9 to open the gate",
+  soundOn:"Stamp sound on", soundOff:"Stamp sound off", collected:"Stamped",
+  secPassTitle:"Your turn: board 2027", secPassSub:"Put your name on the pass. Pick the goal you are actually flying toward.",
+  passName:"Your name", passNamePh:"Type your name", passGoal:"Your 2027 goal",
+  goals:["A first role where I can stay","Finish the thesis","One real user","Write in public every month","One paying client"],
+  generate:"Generate my boarding pass", downloadPass:"Download PNG", sharePass:"Share", copyLink:"Copy my link", linkCopied:"Link copied",
+  passReady:"Your pass is ready. Seat assigned, gate 2027. See you at the gate.",
+  passHint:"The pass carries your name, your goal, your seat, and how many of my nine stamps you collected.",
+  yourPass:"Boarding pass", fromCity:"2026, checked in", toCity:"2027, boarding", seatWord:"Seat", gateWord:"Gate",
+  stampsWord:"Stamps collected", goalWord:"Goal", passengerWord:"Passenger",
   langAria:"Language"
 },
 tr:{
@@ -107,6 +118,17 @@ tr:{
   copyHash:"Parmak izini kopyala", copied:"Kopyalandı", download:"Arşiv JSON'unu indir",
   capsuleNote:"Şimdilik yerel olarak mühürlü. Depoda bu parmak izini Solana devnet ağına işleyen bir betik var, ancak herkese açık devnet musluğu yayın günü kapalıydı. Bu yüzden zincir üstü adım hazır ve bekliyor, yapılmış gibi gösterilmiyor.",
   footer:"DEV New Year Challenge, Build Your 2026 Archive konusu için yapıldı. Bu sayfadaki her sayı tam ve belgeli. Bitmemiş kısımlar da bilerek arşivde.",
+  journeyCta:"9 damgayı topla", journeyNote:"Dokuz durak. Her girdi pasaportunuza damga basar. 9 damganın 9'u da tamamlanınca 2027 kapısı açılır ve kendi biniş kartınızı üretirsiniz.",
+  passport:"Pasaportunuz", stampsOf:(a,b)=>b+" damgadan "+a+" tanesi", gateOpen:"2027 kapısı açık", gateClosed:"Kapıyı açmak için 9 damgayı toplayın",
+  soundOn:"Damga sesi açık", soundOff:"Damga sesi kapalı", collected:"Damgalandı",
+  secPassTitle:"Sıra sizde: 2027'ye binin", secPassSub:"Karta adınızı yazın. Gerçekten uçtuğunuz hedefi seçin.",
+  passName:"Adınız", passNamePh:"Adınızı yazın", passGoal:"2027 hedefiniz",
+  goals:["Kalabileceğim ilk iş","Tezi bitirmek","Gerçek bir kullanıcı","Her ay herkesin önünde yazmak","Ödeyen bir müşteri"],
+  generate:"Biniş kartımı üret", downloadPass:"PNG indir", sharePass:"Paylaş", copyLink:"Bağlantımı kopyala", linkCopied:"Bağlantı kopyalandı",
+  passReady:"Kartınız hazır. Koltuk ayrıldı, kapı 2027. Kapıda görüşürüz.",
+  passHint:"Kartta adınız, hedefiniz, koltuğunuz ve dokuz damgamdan kaçını topladığınız yazar.",
+  yourPass:"Biniş kartı", fromCity:"2026, giriş yapıldı", toCity:"2027, biniş", seatWord:"Koltuk", gateWord:"Kapı",
+  stampsWord:"Toplanan damga", goalWord:"Hedef", passengerWord:"Yolcu",
   langAria:"Dil"
 },
 ar:{
@@ -158,6 +180,17 @@ ar:{
   copyHash:"انسخ البصمة", copied:"تم النسخ", download:"نزّل أرشيف JSON",
   capsuleNote:"مختوم محليًا في الوقت الحالي. يحتوي المستودع على نص برمجي يثبّت هذه البصمة على شبكة Solana devnet، لكن صنبور devnet العام كان مغلقًا يوم النشر، لذا خطوة السلسلة جاهزة وتنتظر، ولا تُعرض على أنها منجزة.",
   footer:"بُني لتحدي DEV New Year Challenge، موضوع Build Your 2026 Archive. كل رقم في هذه الصفحة دقيق وموثق. والأجزاء غير المكتملة موجودة في الأرشيف أيضًا، عن قصد.",
+  journeyCta:"اجمع الأختام التسعة", journeyNote:"تسع محطات. كل مدخل يختم جواز سفرك. عند 9 من 9 تفتح بوابة 2027 وتولّد بطاقة صعودك الخاصة.",
+  passport:"جواز سفرك", stampsOf:(a,b)=>a+" من "+b+" أختام", gateOpen:"بوابة 2027 مفتوحة", gateClosed:"اجمع الأختام التسعة لفتح البوابة",
+  soundOn:"صوت الختم يعمل", soundOff:"صوت الختم صامت", collected:"تم الختم",
+  secPassTitle:"دورك: اصعد إلى 2027", secPassSub:"ضع اسمك على البطاقة. واختر الهدف الذي تطير نحوه فعلًا.",
+  passName:"اسمك", passNamePh:"اكتب اسمك", passGoal:"هدفك في 2027",
+  goals:["أول وظيفة أستطيع البقاء فيها","إنهاء الرسالة","مستخدم حقيقي واحد","الكتابة علنًا كل شهر","عميل واحد يدفع"],
+  generate:"ولّد بطاقة صعودي", downloadPass:"نزّل PNG", sharePass:"شارك", copyLink:"انسخ رابطي", linkCopied:"تم نسخ الرابط",
+  passReady:"بطاقتك جاهزة. المقعد محجوز، والبوابة 2027. أراك عند البوابة.",
+  passHint:"تحمل البطاقة اسمك وهدفك ومقعدك وعدد ما جمعته من أختامي التسعة.",
+  yourPass:"بطاقة صعود", fromCity:"2026، تم تسجيل الدخول", toCity:"2027، الصعود", seatWord:"المقعد", gateWord:"البوابة",
+  stampsWord:"الأختام المجموعة", goalWord:"الهدف", passengerWord:"الراكب",
   langAria:"اللغة"
 }};
 const STAT_VALUES = ["1,713","1.53ms","16","313","11","85.42"];

@@ -486,3 +486,72 @@
   @media (prefers-reduced-motion:reduce){
     .word-in,.year-char{transform:none !important}
   }
+
+  /* ===== v7: collect nine passport stamps, generate your 2027 pass ===== */
+  .journey-cta{margin-top:30px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .journey-btn{font-size:1rem;padding:15px 26px;box-shadow:5px 5px 0 var(--ink)}
+  .journey-note{margin:0;color:var(--ink-soft);font-style:italic;max-width:30em;font-size:1.02rem;line-height:1.6}
+  .entry{position:relative}
+  .entry-stamp{position:absolute;top:26px;inset-inline-end:6px;border:3px solid var(--stamp);
+    outline:2px solid var(--stamp);outline-offset:-7px;color:var(--stamp);background:transparent;
+    padding:9px 14px 8px;text-align:center;transform:rotate(-9deg);opacity:0;pointer-events:none;
+    font-family:ui-monospace,Menlo,monospace}
+  .entry-stamp span{display:block;font-weight:800;letter-spacing:.14em;font-size:.86rem;direction:ltr}
+  .entry-stamp small{display:block;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;margin-top:3px}
+  html[lang="ar"] .entry-stamp small{letter-spacing:0;text-transform:none;font-size:.78rem}
+  .entry.stamped .entry-stamp{opacity:1}
+  .entry.stamped .entry-dot{background:var(--stamp);color:#fff}
+  .passport-hud{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;
+    background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 rgba(23,20,16,.35);
+    padding:10px 16px 12px;max-width:min(94vw,760px)}
+  .passport-hud.complete{background:var(--nile)}
+  .hud-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+  .hud-label{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  html[lang="ar"] .hud-label{letter-spacing:0;text-transform:none;font-size:.86rem}
+  .hud-count{font-weight:900;font-size:.95rem;white-space:nowrap}
+  .hud-slots{display:flex;gap:6px;direction:ltr}
+  .hud-slot{width:34px;height:34px;border-radius:50%;border:2px dashed #8a7f68;background:transparent;
+    color:#cbbfa5;font-family:ui-monospace,Menlo,monospace;font-size:.68rem;font-weight:700;padding:0}
+  .hud-slot:hover{border-color:var(--gold);color:var(--gold)}
+  .hud-slot.got{background:var(--stamp);border:2px solid var(--stamp);color:#fff;transform:rotate(-8deg)}
+  .hud-gate{font-size:.82rem;color:#cbbfa5;font-style:italic}
+  .passport-hud.complete .hud-gate{color:#fff;font-weight:800;font-style:normal}
+  .hud-bar{height:5px;background:#38322a;margin-top:9px}
+  .hud-bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s ease}
+  .hud-sound{position:absolute;top:-13px;inset-inline-end:12px;background:var(--gold);color:var(--ink);
+    border:2px solid var(--ink);font-size:.7rem;font-weight:800;padding:3px 10px}
+  .confetti-bit{position:fixed;top:-20px;width:10px;height:16px;z-index:80;pointer-events:none;
+    animation:confetti-fall 2.8s ease-in forwards}
+  @keyframes confetti-fall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+  .pass-gen{display:grid;grid-template-columns:.85fr 1.4fr;gap:34px;margin-top:34px;align-items:start}
+  .pass-form{background:var(--sheet);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:24px}
+  .pass-field{display:block;margin-bottom:18px}
+  .pass-field span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:.7rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  html[lang="ar"] .pass-field span{letter-spacing:0;text-transform:none;font-size:.88rem}
+  .pass-field input,.pass-field select{width:100%;font:inherit;font-size:1.05rem;font-weight:700;
+    padding:13px 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
+  .pass-field input:focus,.pass-field select:focus{outline:3px solid var(--mustard);outline-offset:1px}
+  .pass-hint{color:var(--muted);font-style:italic;line-height:1.65;margin:18px 0 0}
+  .pass-ready{font-weight:900;color:var(--nile);margin:18px 0 0;font-size:1.05rem}
+  .pass-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn.ghost-dark{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn.ghost-dark:hover{background:var(--ink);color:var(--paper)}
+  .pass-preview-wrap{border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--sheet);padding:10px}
+  #passCanvas{width:100%;height:auto;display:block}
+  footer{padding-bottom:130px}
+  @media (max-width:900px){.pass-gen{grid-template-columns:1fr}}
+  @media (max-width:560px){
+    .hud-slot{width:28px;height:28px;font-size:.6rem}
+    .hud-gate{display:none}
+    .hud-label{display:none}
+    .passport-hud{bottom:10px;padding:9px 10px 11px;width:94vw}
+    .hud-main{gap:8px}
+    .entry-stamp{top:auto;bottom:18px;padding:6px 10px 5px}
+    .journey-btn{width:100%;text-align:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hud-bar i{transition:none}
+    .confetti-bit{display:none}
+  }
+  @media print{.passport-hud,.journey-cta,.pass-form{display:none}footer{padding-bottom:54px}}

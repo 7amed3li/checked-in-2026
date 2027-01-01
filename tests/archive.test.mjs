@@ -74,3 +74,13 @@ test("translated copy keeps exact figures and no em-dashes", () => {
   assert.ok(!all.includes("—"));
   assert.ok(!/2,?000\+?\s*(active\s*)?users/i.test(all));
 });
+
+test("passport journey and pass generator copy exists in all languages", () => {
+  for (const lang of ["en", "tr", "ar"]) {
+    const u = UI[lang];
+    assert.ok(u.journeyCta && u.passport && u.secPassTitle && u.generate, lang);
+    assert.equal(u.goals.length, 5, lang);
+    assert.equal(typeof u.stampsOf, "function", lang);
+    assert.ok(!JSON.stringify(u.goals).includes("—"), lang);
+  }
+});
