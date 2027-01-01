@@ -15,7 +15,7 @@ function Marquee(){
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [emblaRef] = useEmblaCarousel(
     { loop:true, dragFree:true, align:"start", direction:"ltr" },
-    reduced ? [] : [AutoScroll({ speed:1.1, stopOnMouseEnter:true, stopOnInteraction:true, stopOnFocusIn:true })]
+    reduced ? [] : [AutoScroll({ speed:1.4, playOnInit:true, stopOnMouseEnter:true, stopOnInteraction:false, stopOnFocusIn:true })]
   );
   return (
     <div className="marquee" ref={emblaRef} id="marquee" role="region">
@@ -306,7 +306,7 @@ export default function App() {
 <header className="topbar">
   <div className="wrap topbar-in">
     <div className="brand">
-      <span className="brand-logo"><img src="img/logo.webp" alt="Hamed Mohamed logo" width="860" height="630" /></span>
+      <span className="brand-logo"><img src="img/logo-mark-light.webp" alt="Hamed Mohamed logo" width="640" height="427" /></span>
       <span>Hamed Mohamed<small data-t="brandSub"></small></span>
     </div>
     <div className="top-right">
@@ -475,7 +475,7 @@ export default function App() {
 
 <footer>
   <div className="wrap foot-in">
-    <p className="serif"><span className="foot-logo"><img src="img/logo.webp" alt="" width="860" height="630" /></span><span data-t="footer"></span></p>
+    <p className="serif foot-brand"><span className="foot-logo"><img src="img/logo-mark.webp" alt="" width="640" height="427" /></span><span data-t="footer"></span></p>
     <nav className="foot-links" aria-label="Profiles">
       <a href="https://www.hamedmohamed.dev" data-t="portfolio"></a>
       <a href="https://github.com/7amed3li">GitHub</a>
