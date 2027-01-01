@@ -471,3 +471,18 @@
     html.reveal-on .proj-card,html.reveal-on .cert-card{opacity:1;transform:none;transition:none}
   }
   @media print{.marquee{display:none}.proj-card,.cert-card{break-inside:avoid;opacity:1;transform:none}}
+
+  /* ===== v6: GSAP + Lenis motion layer ===== */
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto !important}
+  .word-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+  .word-in{display:inline-block;will-change:transform}
+  .year-char{display:inline-block;will-change:transform}
+  .stamp{animation:none}
+  .proj-grid{perspective:1200px}
+  .proj-card{transform-style:preserve-3d;will-change:transform}
+  .proj-media img{will-change:transform}
+  .seal{will-change:transform}
+  @media (prefers-reduced-motion:reduce){
+    .word-in,.year-char{transform:none !important}
+  }

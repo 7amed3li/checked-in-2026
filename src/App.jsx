@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
-import { animate } from "motion/mini";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
 import Globe from "lucide-react/dist/esm/icons/globe.mjs";
 import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.mjs";
 import Award from "lucide-react/dist/esm/icons/award.mjs";
@@ -94,6 +97,8 @@ export default function App() {
         const v = t()[el.dataset.t];
         if(typeof v === "string") el.innerHTML = v;
       });
+      const h1 = document.querySelector(".checked h1");
+      if(h1) h1.innerHTML = h1.textContent.trim().split(/\s+/).map((w)=>'<span class="word-mask"><span class="word-in">'+esc(w)+"</span></span>").join(" ");
       $("lede").textContent = t().lede;
       $("pass").setAttribute("aria-label", t().passAria);
       $("statsSection").setAttribute("aria-label", t().statsAria);
@@ -277,18 +282,88 @@ export default function App() {
         const decimals = (raw.split(".")[1]||"").replace(/[^0-9]/g,"").length;
         const suffix = raw.replace(/[0-9.,]/g,"");
         if(reduced || !isFinite(num)){ el.textContent = raw; return; }
-        animate(0, num, { duration:1.4, delay:i*0.08, ease:[0.16,1,0.3,1],
-          onUpdate:(v)=>{ el.textContent = v.toLocaleString("en-US",
+        const obj = { v:0 };
+        gsap.to(obj, { v:num, duration:1.5, delay:i*0.09, ease:"power3.out",
+          onUpdate:()=>{ el.textContent = obj.v.toLocaleString("en-US",
             {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix; },
           onComplete:()=>{ el.textContent = raw; } });
       });
     }
+
+    let motionReady = false;
+    function initMotion(){
+      if(motionReady) return; motionReady = true;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(reduced) return;
+      gsap.registerPlugin(ScrollTrigger, SplitText);
+      // Lenis smooth scroll, synced to GSAP ticker. Wheel only, touch stays native.
+      const lenis = new Lenis({ lerp:0.09, smoothWheel:true, syncTouch:false });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time)=>lenis.raf(time*1000));
+      gsap.ticker.lagSmoothing(0);
+      // Hero choreography: split year chars, masked headline words, stamp slam.
+      const yearSplit = new SplitText(".year", { type:"chars", charsClass:"year-char" });
+      const tl = gsap.timeline({ defaults:{ ease:"power3.out" } });
+      tl.from(".file-line span", { y:14, opacity:0, stagger:0.08, duration:0.5 })
+        .from(yearSplit.chars, { yPercent:70, opacity:0, rotateX:-70, stagger:0.07, duration:0.85, ease:"back.out(1.5)" }, "-=0.25")
+        .from(".checked .word-in", { yPercent:115, rotate:3, stagger:0.09, duration:0.7 }, "-=0.45")
+        .fromTo(".stamp", { scale:2.4, rotate:-20, opacity:0 }, { scale:1, rotate:-4, opacity:1, duration:0.42, ease:"power4.in" }, "-=0.2")
+        .fromTo(".pass", { x:2 }, { x:0, duration:0.3, ease:"elastic.out(1,0.35)" }, ">")
+        .from(".lede", { y:22, opacity:0, duration:0.6 }, "-=0.35")
+        .from(".route .stop", { scale:0, opacity:0, stagger:0.16, duration:0.4, ease:"back.out(2.2)" }, "-=0.3")
+        .from(".route .leg", { scaleX:0, transformOrigin:"left center", stagger:0.16, duration:0.55, ease:"power2.inOut" }, "<")
+        .from(".pass", { y:44, opacity:0, rotate:2.5, duration:0.8 }, "-=0.9");
+      // Parallax on scroll.
+      gsap.to(".year", { yPercent:14, ease:"none", scrollTrigger:{ trigger:".hero", start:"top top", end:"bottom top", scrub:true } });
+      gsap.to(".pass", { y:-26, ease:"none", scrollTrigger:{ trigger:".hero", start:"top top", end:"bottom top", scrub:true } });
+      // Section heads and numbers.
+      gsap.utils.toArray(".sec-head").forEach((head)=>{
+        gsap.from(head.children, { y:26, opacity:0, stagger:0.09, duration:0.65, ease:"power3.out",
+          scrollTrigger:{ trigger:head, start:"top 86%", once:true } });
+      });
+      // Project and certificate cards: staggered batch reveal.
+      ScrollTrigger.batch(".proj-card", { start:"top 90%", once:true,
+        onEnter:(els)=>gsap.fromTo(els, { y:54, opacity:0, rotate:1.2 }, { y:0, opacity:1, rotate:0, stagger:0.09, duration:0.75, ease:"power3.out", clearProps:"transform" }) });
+      ScrollTrigger.batch(".cert-card", { start:"top 90%", once:true,
+        onEnter:(els)=>gsap.fromTo(els, { y:60, opacity:0, rotate:-2 }, { y:0, opacity:1, rotate:0, stagger:0.13, duration:0.8, ease:"back.out(1.4)", clearProps:"transform" }) });
+      // Timeline dots pop as each entry arrives.
+      gsap.utils.toArray(".entry-dot").forEach((dot)=>{
+        gsap.from(dot, { scale:0, duration:0.5, ease:"back.out(2.6)",
+          scrollTrigger:{ trigger:dot, start:"top 88%", once:true } });
+      });
+      // Seal stamps itself in, then slowly turns with scroll.
+      gsap.fromTo(".seal", { scale:2.1, rotate:-26, opacity:0 },
+        { scale:1, rotate:-8, opacity:1, duration:0.5, ease:"power4.in",
+          scrollTrigger:{ trigger:".capsule", start:"top 65%", once:true } });
+      gsap.to(".seal", { rotate:5, ease:"none",
+        scrollTrigger:{ trigger:".capsule", start:"top bottom", end:"bottom top", scrub:true } });
+      // Project card tilt following the pointer, flat shadow depth only.
+      if(window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+        document.querySelectorAll(".proj-card").forEach((card)=>{
+          card.addEventListener("pointermove",(e)=>{
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX-r.left)/r.width - 0.5;
+            const py = (e.clientY-r.top)/r.height - 0.5;
+            gsap.to(card, { rotateY:px*9, rotateX:-py*9, y:-5, transformPerspective:900, duration:0.35, ease:"power2.out" });
+            const img = card.querySelector(".proj-media img");
+            if(img) gsap.to(img, { x:px*-12, y:py*-8, scale:1.08, duration:0.35, ease:"power2.out" });
+          });
+          card.addEventListener("pointerleave",()=>{
+            gsap.to(card, { rotateY:0, rotateX:0, y:0, duration:0.55, ease:"elastic.out(1,0.5)" });
+            const img = card.querySelector(".proj-media img");
+            if(img) gsap.to(img, { x:0, y:0, scale:1, duration:0.55, ease:"power3.out" });
+          });
+        });
+      }
+      ScrollTrigger.refresh();
+    }
     function renderAll(transition){
       renderLangMenu(); renderStatic(); renderStats(); renderProjects(); renderCerts();
-      renderCats(); renderEntries(); renderLive(); observeReveals();
+      renderCats(); renderEntries(); renderLive(); observeReveals(); initMotion();
       if(transition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-        animate(".hero-grid, .stats-grid, #projects .wrap, #entries .wrap",
-          { opacity:[0.25,1], y:[10,0] }, { duration:0.45, ease:[0.16,1,0.3,1] });
+        gsap.from(".checked .word-in", { yPercent:115, stagger:0.07, duration:0.55, ease:"power3.out" });
+        gsap.fromTo(".hero-grid, .stats-grid, #projects .wrap, #entries .wrap",
+          { opacity:0.2, y:14 }, { opacity:1, y:0, duration:0.55, stagger:0.05, ease:"power3.out", clearProps:"opacity,transform" });
       }
     }
     (function init(){
