@@ -8,6 +8,12 @@ const LANGS = [
 ];
 const UI = {
 en:{
+  secProjTitle:"Eight client projects, live on the web",
+  secProjSub:"Found by walking in, not by waiting. Every card opens the real site or its case study.",
+  marqueeAria:"Client project photos, moving strip. Hover or touch to pause.",
+  visitSite:"Visit the site", caseStudy:"Read the case study",
+  secCertTitle:"Certificates on the wall",
+  secCertSub:"The paper trail behind the archive, identity numbers covered.",
   title:"2026, checked in. Hamed Mohamed's archive",
   brandSub:"Full-stack engineer · Node.js and React", portfolio:"Portfolio",
   fileNo:"Archive file <b>No. 2026</b>", nineEntries:"Nine entries", everyNumber:"Every number exact",
@@ -53,6 +59,12 @@ en:{
   langAria:"Language"
 },
 tr:{
+  secProjTitle:"Sekiz müşteri projesi, webde canlı",
+  secProjSub:"Bekleyerek değil, kapıdan girerek bulundu. Her kart gerçek siteyi ya da vaka çalışmasını açar.",
+  marqueeAria:"Müşteri projesi fotoğrafları, kayan şerit. Durdurmak için üzerine gelin ya da dokunun.",
+  visitSite:"Siteyi ziyaret et", caseStudy:"Vaka çalışmasını oku",
+  secCertTitle:"Duvardaki sertifikalar",
+  secCertSub:"Arşivin arkasındaki belge izi, kimlik numaraları kapalı.",
   title:"2026, giriş yapıldı. Hamed Mohamed'in arşivi",
   brandSub:"Full-stack mühendisi · Node.js ve React", portfolio:"Portföy",
   fileNo:"Arşiv dosyası <b>No. 2026</b>", nineEntries:"Dokuz girdi", everyNumber:"Her sayı tam",
@@ -98,6 +110,12 @@ tr:{
   langAria:"Dil"
 },
 ar:{
+  secProjTitle:"ثمانية مشاريع عملاء، حية على الويب",
+  secProjSub:"وُجدت بالدخول إلى أصحابها، لا بالانتظار. كل بطاقة تفتح الموقع الحقيقي أو دراسة حالته.",
+  marqueeAria:"صور مشاريع العملاء، شريط متحرك. مرّر أو المس للإيقاف.",
+  visitSite:"زر الموقع", caseStudy:"اقرأ دراسة الحالة",
+  secCertTitle:"الشهادات على الحائط",
+  secCertSub:"الأثر الورقي خلف الأرشيف، وأرقام الهوية محجوبة.",
   title:"2026، تم تسجيل الدخول. أرشيف حامد محمد",
   brandSub:"مهندس تطوير متكامل · Node.js وReact", portfolio:"الموقع الشخصي",
   fileNo:"ملف الأرشيف <b>رقم 2026</b>", nineEntries:"تسعة مدخلات", everyNumber:"كل رقم دقيق",
@@ -246,4 +264,55 @@ const ENTRIES = [
     proof:"من توقات إلى إسطنبول · أول وظيفة ما زالت شاغرة"} }
 ];
 
-export { LANGS, UI, STAT_VALUES, person, ENTRIES };
+
+const PROJECTS = [
+{ id:"kardesler", name:"Kardeşler Kebap", img:"img/projects/kardesler.webp", link:"https://www.kardeslercihangir.com", live:true,
+  en:{tag:"Restaurant · Cihangir", desc:"Eleven-language restaurant platform with database-bound menu prices, WhatsApp ordering and Google Ads management."},
+  tr:{tag:"Restoran · Cihangir", desc:"Veritabanına bağlı menü fiyatları, WhatsApp siparişi ve Google Ads yönetimiyle on bir dilli restoran platformu."},
+  ar:{tag:"مطعم · جيهانغير", desc:"منصة مطعم بإحدى عشرة لغة، أسعار قائمة مربوطة بقاعدة البيانات، وطلب عبر واتساب، وإدارة إعلانات Google."} },
+{ id:"ulas", name:"Ulaş Balıkçılık", img:"img/projects/ulas.webp", link:"https://ulasbalikcilik.com", live:true,
+  en:{tag:"Fish restaurant · 2 branches", desc:"Ten-language site with sixteen guide pages, reservations and a database-priced menu for Cihangir and Maslak 1453."},
+  tr:{tag:"Balık restoranı · 2 şube", desc:"Cihangir ve Maslak 1453 için on altı rehber sayfası, rezervasyon ve veritabanı fiyatlı menüyle on dilli site."},
+  ar:{tag:"مطعم سمك · فرعان", desc:"موقع بعشر لغات مع ست عشرة صفحة دليل وحجز وقائمة بأسعار قاعدة البيانات لفرعي جيهانغير ومسلك 1453."} },
+{ id:"lucky", name:"Lucky Sushi & Chinese", img:"img/projects/lucky.webp", link:"https://www.luckysushichinese.com.tr", live:true,
+  en:{tag:"Sushi and Chinese · 3 branches", desc:"Five-language multi-branch platform with branch menus, delivery rules and ordering flows per location."},
+  tr:{tag:"Sushi ve Çin mutfağı · 3 şube", desc:"Şube menüleri, teslimat kuralları ve konuma göre sipariş akışlarıyla beş dilli çok şubeli platform."},
+  ar:{tag:"سوشي وصيني · 3 فروع", desc:"منصة متعددة الفروع بخمس لغات، قوائم لكل فرع وقواعد توصيل ومسارات طلب حسب الموقع."} },
+{ id:"healix", name:"HEALIX Medical", img:"img/projects/healix.webp", link:"https://www.healixistanbul.com.tr", live:true,
+  en:{tag:"Medical tourism · Istanbul", desc:"Five-language patient coordination platform covering 33 contracted healthcare facilities in Türkiye."},
+  tr:{tag:"Sağlık turizmi · İstanbul", desc:"Türkiye'de 33 anlaşmalı sağlık kuruluşunu kapsayan, beş dilli hasta koordinasyon platformu."},
+  ar:{tag:"سياحة علاجية · إسطنبول", desc:"منصة تنسيق مرضى بخمس لغات تغطي 33 منشأة صحية متعاقدة في تركيا."} },
+{ id:"byzist", name:"BYZIST", img:"img/projects/byzist.webp", link:"https://byzist.com", live:true,
+  en:{tag:"Private tours · Sultanahmet", desc:"Booking site for a licensed Istanbul guide, with private tour pages, deposits and six-language content."},
+  tr:{tag:"Özel turlar · Sultanahmet", desc:"Lisanslı bir İstanbul rehberi için özel tur sayfaları, kapora ve altı dilde içerikle rezervasyon sitesi."},
+  ar:{tag:"جولات خاصة · السلطان أحمد", desc:"موقع حجز لمرشد إسطنبول مرخص، صفحات جولات خاصة وعربون ومحتوى بست لغات."} },
+{ id:"ahmedradi", name:"AhmedRadi", img:"img/projects/ahmedradi.webp", link:"https://ahmedradi.top", live:true,
+  en:{tag:"Surveying engineering", desc:"Corporate site for a surveying engineering practice, built for search visibility and direct client contact."},
+  tr:{tag:"Harita mühendisliği", desc:"Arama görünürlüğü ve doğrudan müşteri iletişimi için kurulmuş harita mühendisliği kurumsal sitesi."},
+  ar:{tag:"هندسة مساحة", desc:"موقع مؤسسي لمكتب هندسة مساحة، مبني للظهور في البحث والتواصل المباشر مع العملاء."} },
+{ id:"genc", name:"Genç Group", img:"img/projects/genc.webp", link:"https://www.hamedmohamed.dev/en/case-studies/genc-group-corporate-platform", live:false,
+  en:{tag:"Construction group", desc:"Corporate platform case study: project pages, company profile and a contact flow for a construction group."},
+  tr:{tag:"İnşaat grubu", desc:"Kurumsal platform vaka çalışması: proje sayfaları, şirket profili ve inşaat grubu için iletişim akışı."},
+  ar:{tag:"مجموعة إنشاءات", desc:"دراسة حالة منصة مؤسسية: صفحات مشاريع وملف شركة ومسار تواصل لمجموعة إنشاءات."} },
+{ id:"cihangir", name:"Cihangir Ev Yemekleri", img:"img/projects/cihangir.webp", link:"https://www.hamedmohamed.dev/en/case-studies/cihangir-ev-yemekleri-platform", live:false,
+  en:{tag:"Home cooking · Cihangir", desc:"Home-cooking restaurant platform case study with a daily menu, ordering and neighbourhood delivery."},
+  tr:{tag:"Ev yemekleri · Cihangir", desc:"Günlük menü, sipariş ve mahalle teslimatıyla ev yemekleri restoran platformu vaka çalışması."},
+  ar:{tag:"أكل بيتي · جيهانغير", desc:"دراسة حالة منصة مطعم أكل بيتي بقائمة يومية وطلب وتوصيل داخل الحي."} }
+];
+
+const CERTS = [
+{ id:"mini", img:"img/certs/mini.webp",
+  en:{title:"Mini Maintenance, 2015", sub:"Nile International Academy. Where the story started, age 12."},
+  tr:{title:"Mini Maintenance, 2015", sub:"Nile International Academy. Hikâyenin başladığı yer, 12 yaşında."},
+  ar:{title:"صيانة مصغرة، 2015", sub:"أكاديمية النيل الدولية. من هنا بدأت القصة، في الثانية عشرة."} },
+{ id:"diploma", img:"img/certs/diploma.webp",
+  en:{title:"BSc Computer Engineering, 2026", sub:"Tokat Gaziosmanpaşa University, 85.42 out of 100. Identity numbers covered."},
+  tr:{title:"Bilgisayar Mühendisliği lisansı, 2026", sub:"Tokat Gaziosmanpaşa Üniversitesi, 100 üzerinden 85.42. Kimlik numaraları kapalı."},
+  ar:{title:"بكالوريوس هندسة الحاسوب، 2026", sub:"جامعة توقات غازي عثمان باشا، 85.42 من 100. أرقام الهوية محجوبة."} },
+{ id:"tesekkur", img:"img/certs/tesekkur.webp",
+  en:{title:"Certificate of thanks, 2026", sub:"AI and Digital Transformation unit, for the QR attendance work."},
+  tr:{title:"Teşekkür Belgesi, 2026", sub:"Yapay Zekâ ve Dijital Dönüşüm birimi, QR yoklama çalışması için."},
+  ar:{title:"شهادة شكر، 2026", sub:"وحدة الذكاء الاصطناعي والتحول الرقمي، عن عمل نظام حضور QR."} }
+];
+
+export { LANGS, UI, STAT_VALUES, person, ENTRIES, PROJECTS, CERTS };

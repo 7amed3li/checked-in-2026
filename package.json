@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "embla-carousel-auto-scroll": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "^1.98.0",
+    "motion": "^15.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

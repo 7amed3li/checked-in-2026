@@ -1,5 +1,35 @@
 import { useEffect, useRef } from "react";
-import { LANGS, UI, STAT_VALUES, person, ENTRIES } from "./i18n-data.js";
+import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
+import { animate } from "motion/mini";
+import Globe from "lucide-react/dist/esm/icons/globe.mjs";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import Award from "lucide-react/dist/esm/icons/award.mjs";
+import FolderOpen from "lucide-react/dist/esm/icons/folder-open.mjs";
+import { LANGS, UI, STAT_VALUES, person, ENTRIES, PROJECTS, CERTS } from "./i18n-data.js";
+
+// Moving photo strip (Embla Carousel + AutoScroll plugin, MIT). Pauses on
+// hover and touch, never starts under prefers-reduced-motion.
+function Marquee(){
+  const reduced = typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [emblaRef] = useEmblaCarousel(
+    { loop:true, dragFree:true, align:"start", direction:"ltr" },
+    reduced ? [] : [AutoScroll({ speed:1.1, stopOnMouseEnter:true, stopOnInteraction:true, stopOnFocusIn:true })]
+  );
+  return (
+    <div className="marquee" ref={emblaRef} id="marquee" role="region">
+      <div className="marquee-track">
+        {PROJECTS.map((pr)=>(
+          <a className="marquee-slide" key={pr.id} href={pr.link} target="_blank" rel="noreferrer">
+            <img src={pr.img} alt={pr.name} loading="lazy" width="960" height="600" />
+            <span className="marquee-name">{pr.name}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // The archive page: an editorial file meets a boarding pass. One language
 // button switches the whole page between English, Turkish and Arabic
@@ -54,8 +84,9 @@ export default function App() {
       document.documentElement.lang = code;
       document.documentElement.dir = meta.dir;
       document.title = t().title;
+      const first = !state.booted; state.booted = true;
       try{ localStorage.setItem("checked-in-lang", code); }catch(e){}
-      renderAll();
+      renderAll(!first);
     }
 
     function renderStatic(){
@@ -77,7 +108,7 @@ export default function App() {
     }
     function renderStats(){
       $("statsGrid").innerHTML = STAT_VALUES.map((v,i)=>
-        '<div class="stat"><span class="stat-value">'+esc(v)+'</span>' +
+        '<div class="stat reveal"><span class="stat-idx">' + String(i+1).padStart(2,"0") + '</span><span class="stat-value">'+esc(v)+'</span>' +
         '<span class="stat-label">'+esc(t().stats[i])+"</span></div>").join("");
     }
     function renderCats(){
@@ -89,10 +120,10 @@ export default function App() {
       const btn = e.target.closest("[data-cat]");
       if(!btn) return;
       state.category = btn.dataset.cat;
-      renderCats(); renderEntries();
+      renderCats(); renderEntries(); observeReveals();
     });
-    $("search").addEventListener("input",(e)=>{ state.query = e.target.value; renderEntries(); });
-    $("monthRange").addEventListener("input",(e)=>{ state.throughMonth = Number(e.target.value); renderEntries(); });
+    $("search").addEventListener("input",(e)=>{ state.query = e.target.value; renderEntries(); observeReveals(); });
+    $("monthRange").addEventListener("input",(e)=>{ state.throughMonth = Number(e.target.value); renderEntries(); observeReveals(); });
 
     function visibleEntries(){
       const q = state.query.trim().toLowerCase();
@@ -119,7 +150,7 @@ export default function App() {
         const idx = ENTRIES.indexOf(entry)+1;
         const c = entry[state.lang];
         return '<article class="entry">' +
-          '<div class="entry-rail"><div class="entry-dot" aria-hidden="true"></div>' +
+          '<div class="entry-rail"><div class="entry-dot" aria-hidden="true"><span>' + String(idx).padStart(2,"0") + '</span></div>' +
             '<div class="entry-meta-line"><div>' +
               '<div class="entry-no">'+esc(t().entryWord)+' <span class="ltr">'+String(idx).padStart(2,"0")+" / 09</span></div>" +
               '<div class="entry-date">'+esc(c.date)+"</div>" +
@@ -198,8 +229,67 @@ export default function App() {
       URL.revokeObjectURL(url);
     });
 
-    function renderAll(){
-      renderLangMenu(); renderStatic(); renderStats(); renderCats(); renderEntries(); renderLive();
+    let revealIO = null;
+    function observeReveals(){
+      const els = document.querySelectorAll(".entry:not(.in), .live-card:not(.in), .stat:not(.in), .proj-card:not(.in), .cert-card:not(.in)");
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)){
+        els.forEach((el)=>el.classList.add("in")); countStats(); return;
+      }
+      document.documentElement.classList.add("reveal-on");
+      if(!revealIO){
+        revealIO = new IntersectionObserver((hits)=>{
+          hits.forEach((h)=>{ if(h.isIntersecting){ h.target.classList.add("in"); revealIO.unobserve(h.target);
+            if(h.target.classList.contains("stat")) countStats(); } });
+        },{threshold:.12, rootMargin:"0px 0px -6% 0px"});
+      }
+      els.forEach((el)=>revealIO.observe(el));
+    }
+    const arrowSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+    function renderProjects(){
+      $("projGrid").innerHTML = PROJECTS.map((pr,i)=>{
+        const c = pr[state.lang];
+        return '<article class="proj-card reveal">' +
+          '<a class="proj-media" href="'+esc(pr.link)+'" target="_blank" rel="noreferrer" tabindex="-1" aria-hidden="true">' +
+            '<img src="'+esc(pr.img)+'" alt="" loading="lazy" width="960" height="600" /></a>' +
+          '<div class="proj-body"><div class="proj-top"><span class="proj-no">'+String(i+1).padStart(2,"0")+' / 08</span>' +
+            '<span class="proj-tag">'+esc(c.tag)+'</span></div>' +
+            '<h3>'+esc(pr.name)+'</h3><p>'+esc(c.desc)+'</p>' +
+            '<a class="proj-link" href="'+esc(pr.link)+'" target="_blank" rel="noreferrer">' +
+              esc(pr.live ? t().visitSite : t().caseStudy) + arrowSvg + '</a>' +
+          '</div></article>';
+      }).join("");
+      $("marquee").setAttribute("aria-label", t().marqueeAria);
+    }
+    function renderCerts(){
+      $("certGrid").innerHTML = CERTS.map((ct)=>{
+        const c = ct[state.lang];
+        return '<figure class="cert-card reveal"><img src="'+esc(ct.img)+'" alt="'+esc(c.title)+'" loading="lazy" />' +
+          '<figcaption><strong>'+esc(c.title)+'</strong><span>'+esc(c.sub)+'</span></figcaption></figure>';
+      }).join("");
+    }
+    let counted = false;
+    function countStats(){
+      if(counted) return; counted = true;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll(".stat-value").forEach((el,i)=>{
+        const raw = STAT_VALUES[i];
+        const num = parseFloat(raw.replace(/,/g,""));
+        const decimals = (raw.split(".")[1]||"").replace(/[^0-9]/g,"").length;
+        const suffix = raw.replace(/[0-9.,]/g,"");
+        if(reduced || !isFinite(num)){ el.textContent = raw; return; }
+        animate(0, num, { duration:1.4, delay:i*0.08, ease:[0.16,1,0.3,1],
+          onUpdate:(v)=>{ el.textContent = v.toLocaleString("en-US",
+            {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix; },
+          onComplete:()=>{ el.textContent = raw; } });
+      });
+    }
+    function renderAll(transition){
+      renderLangMenu(); renderStatic(); renderStats(); renderProjects(); renderCerts();
+      renderCats(); renderEntries(); renderLive(); observeReveals();
+      if(transition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        animate(".hero-grid, .stats-grid, #projects .wrap, #entries .wrap",
+          { opacity:[0.25,1], y:[10,0] }, { duration:0.45, ease:[0.16,1,0.3,1] });
+      }
     }
     (function init(){
       let saved = null;
@@ -216,7 +306,7 @@ export default function App() {
 <header className="topbar">
   <div className="wrap topbar-in">
     <div className="brand">
-      <span className="brand-mark">HM</span>
+      <span className="brand-logo"><img src="img/logo.webp" alt="Hamed Mohamed logo" width="860" height="630" /></span>
       <span>Hamed Mohamed<small data-t="brandSub"></small></span>
     </div>
     <div className="top-right">
@@ -227,9 +317,9 @@ export default function App() {
       </nav>
       <div className="lang-wrap">
         <button type="button" className="lang-btn" id="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Language">
-          <span className="globe" aria-hidden="true">🌐</span>
+          <Globe size={17} strokeWidth={2.2} aria-hidden="true" />
           <span id="langBtnLabel">English</span>
-          <span className="chev" aria-hidden="true">▾</span>
+          <ChevronDown size={14} strokeWidth={2.6} aria-hidden="true" />
         </button>
         <div className="lang-menu" id="langMenu" role="menu" hidden></div>
       </div>
@@ -247,12 +337,14 @@ export default function App() {
         <span className="stamp" data-t="stamp"></span>
       </div>
       <p className="lede serif" id="lede"></p>
-      <p className="route">
-        <span className="city" data-t="cityMinya"></span><span className="arrow">→</span>
-        <span className="city" data-t="cityTokat"></span><span className="arrow">→</span>
-        <span className="city" data-t="cityIstanbul"></span>
+      <div className="route">
+        <span className="stop"><i className="stop-dot"></i><span className="city" data-t="cityMinya"></span></span>
+        <span className="leg" aria-hidden="true"></span>
+        <span className="stop"><i className="stop-dot"></i><span className="city" data-t="cityTokat"></span></span>
+        <span className="leg leg-plane" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5l-2.3 1.6v1.5l3.5-1 3.5 1v-1.5L13 17.9v-5l8.5 2.6Z" transform="rotate(90 12 12)"/></svg></span>
+        <span className="stop"><i className="stop-dot end"></i><span className="city" data-t="cityIstanbul"></span></span>
         <span className="note serif" data-t="routeNote"></span>
-      </p>
+      </div>
     </div>
 
     <aside className="pass" id="pass" aria-label="Boarding pass">
@@ -269,7 +361,9 @@ export default function App() {
           <div className="field"><label data-t="entriesFiled"></label><span>09</span></div>
           <div className="field"><label data-t="status"></label><span data-t="sealedSha"></span></div>
         </div>
+        <div className="perf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div className="barcode" aria-hidden="true" id="barcode"></div>
+        <div className="barcode-no" aria-hidden="true">7 · 2026 · 09</div>
         <div className="pass-foot"><span><span data-t="gate"></span> <b>2027</b></span><span data-t="seat"></span></div>
       </div>
     </aside>
@@ -280,10 +374,22 @@ export default function App() {
   <div className="wrap stats-grid" id="statsGrid"></div>
 </section>
 
-<section className="block" id="entries">
+<section className="block" id="projects">
   <div className="wrap">
     <div className="sec-head">
       <span className="sec-no">01</span>
+      <h2><FolderOpen size={26} strokeWidth={2.2} aria-hidden="true" className="sec-icon" /><span data-t="secProjTitle"></span></h2>
+      <p className="serif" data-t="secProjSub"></p>
+    </div>
+  </div>
+  <Marquee />
+  <div className="wrap"><div className="proj-grid" id="projGrid"></div></div>
+</section>
+
+<section className="block" id="entries">
+  <div className="wrap">
+    <div className="sec-head">
+      <span className="sec-no">02</span>
       <h2 data-t="sec1Title"></h2>
       <p className="serif" data-t="sec1Sub"></p>
     </div>
@@ -311,7 +417,7 @@ export default function App() {
 <section className="block" id="liveSection">
   <div className="wrap">
     <div className="sec-head">
-      <span className="sec-no">02</span>
+      <span className="sec-no">03</span>
       <h2 data-t="sec2Title"></h2>
       <p className="serif" data-t="sec2Sub"></p>
     </div>
@@ -329,10 +435,21 @@ export default function App() {
   </div>
 </section>
 
+<section className="block" id="certs">
+  <div className="wrap">
+    <div className="sec-head">
+      <span className="sec-no">04</span>
+      <h2><Award size={26} strokeWidth={2.2} aria-hidden="true" className="sec-icon" /><span data-t="secCertTitle"></span></h2>
+      <p className="serif" data-t="secCertSub"></p>
+    </div>
+    <div className="cert-grid" id="certGrid"></div>
+  </div>
+</section>
+
 <section className="capsule" id="capsuleSection">
   <div className="wrap">
     <div className="sec-head">
-      <span className="sec-no">03</span>
+      <span className="sec-no">05</span>
       <h2 data-t="sec3Title"></h2>
       <p className="serif" data-t="sec3Sub"></p>
     </div>
@@ -358,7 +475,7 @@ export default function App() {
 
 <footer>
   <div className="wrap foot-in">
-    <p className="serif" data-t="footer"></p>
+    <p className="serif"><span className="foot-logo"><img src="img/logo.webp" alt="" width="860" height="630" /></span><span data-t="footer"></span></p>
     <nav className="foot-links" aria-label="Profiles">
       <a href="https://www.hamedmohamed.dev" data-t="portfolio"></a>
       <a href="https://github.com/7amed3li">GitHub</a>
